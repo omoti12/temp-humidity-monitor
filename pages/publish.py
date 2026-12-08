@@ -206,6 +206,14 @@ def publish():
     if os.path.exists(stale):
         os.remove(stale)
         print("前回の途中で止まったときの残りもの（index.lock）を消しました")
+    # 停電などで git の記録が壊れていたら（中身が空のファイルができるなど）、git のフォルダを消して作り直す
+    # ここは公開用の作業フォルダなので、消しても困らない（記録の元は templog。送るたびに GitHub 側を丸ごと上書きする）
+    git_dir = os.path.join(PUBLISH_DIR, ".git")
+    if os.path.isdir(git_dir) and subprocess.run(
+            ["git", "-C", PUBLISH_DIR, "fsck", "--no-dangling", "--no-progress"],
+            capture_output=True).returncode != 0:
+        shutil.rmtree(git_dir)
+        print("作業フォルダの git が壊れていたので、作り直します（停電などで壊れたとき）")
     # 初回だけ: 作業フォルダを git のフォルダとして準備し、送り先を登録する
     if not os.path.isdir(os.path.join(PUBLISH_DIR, ".git")):
         os.makedirs(PUBLISH_DIR, exist_ok=True)
