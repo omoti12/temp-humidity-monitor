@@ -1,0 +1,27 @@
+# ============================================================
+# Wi-Fi の切り替え役（wifi_roam.py）を常に動かし続けるための設定
+#   ・今の Wi-Fi の電波が弱くなったら、登録してある別の強い Wi-Fi につなぎ直す
+#   ・root で動かす（Wi-Fi のつなぎ直しに root の権限が要るため）
+# 入れ方（ラズパイで）
+#   sudo install -o root -g root -m 755 ~/temp-monitor/wifi_roam.py /usr/local/sbin/temp-monitor-wifi-roam.py
+#   sudo cp ~/temp-monitor/systemd/wifi-roam.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now wifi-roam
+# よく使うコマンド
+#   ログを見る : journalctl -u wifi-roam -n 20（切り替えたときだけ書く）
+#   止める     : sudo systemctl disable --now wifi-roam
+# ============================================================
+[Unit]
+Description=Wi-Fi roaming (switch to a stronger registered Wi-Fi when the signal is weak)
+After=NetworkManager.service
+Wants=NetworkManager.service
+
+[Service]
+ExecStart=/usr/bin/python3 /usr/local/sbin/temp-monitor-wifi-roam.py
+# 切り替え先の候補（ラズパイに登録してある Wi-Fi の登録名。カンマ区切り）
+Environment=ROAM_CONNECTIONS=New-air-tech-air,2F_WiFi_5GHz
+User=root
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target

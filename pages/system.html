@@ -567,6 +567,7 @@ sudo timedatectl set-ntp true</pre>
       <tr><td>pages-publish</td><td>記録を10分ごとの平均・最高・最低にまとめ、公開サイトへ送る</td><td class="num">10分</td><td>GitHub Pages</td></tr>
       <tr><td>templog-backup</td><td>記録と1日ごとのグラフ画像を Google ドライブへ</td><td class="num">1時間</td><td>Google ドライブ</td></tr>
       <tr><td>netcheck</td><td>ネットが切れたら、つなぎ直す・再起動する</td><td class="num">常に見張る</td><td>―</td></tr>
+      <tr><td>wifi-roam</td><td>Wi-Fi の電波が弱く（50未満）なったら、登録してある別の Wi-Fi（New-air-tech-air・2F_WiFi_5GHz）のうち、15以上強いほうにつなぎ直す</td><td class="num">1分（切り替えたら5分は切り替えない）</td><td>―</td></tr>
       <tr><td>accel-logger</td><td>加速度センサーを MCP3004（SPI1）で読んで記録</td><td class="num">0.1秒（今の値は1秒・記録は1分）</td><td><code>templog/accel/日付.csv</code></td></tr>
       <tr><td>cpi-rtc-load</td><td>起動したときに、CPI-RAS の時計から今の時刻を読み込む</td><td class="num">起動時に1回</td><td>ラズパイの時計</td></tr>
       <tr><td>cpi-rtc-save</td><td>ネットで合わせた正しい時刻を、CPI-RAS の時計に書き込む</td><td class="num">1時間（起動5分後から）</td><td>CPI-RAS の時計</td></tr>
