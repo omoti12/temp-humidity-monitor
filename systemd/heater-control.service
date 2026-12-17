@@ -1,0 +1,34 @@
+# ============================================================
+# ヒーター制御（heater_control.py）を常に動かし続けるための設定（ヒーター用の新しいラズパイで使う）
+#   ・ラズパイの電源を入れると自動で起動する（温度の記録 sht31-logger の後に動く）
+#   ・止まったら10秒後に自動で再起動する。止まっているあいだ、ヒーターは必ず OFF
+# 設定（下の Environment= を書き換える）
+#   HEATER_TARGET : 設定温度[℃]。これ以上になったら切る
+#   HEATER_BAND   : 幅[℃]。設定温度 − 幅 より低くなったら入れる
+#   HEATER_MAX    : 上限[℃]。これ以上なら必ず切って警報メール
+#   HEATER_PIN    : 信号を出すピン（BOARD11 = 11番ピン）
+# よく使うコマンド
+#   状態を見る   : systemctl status heater-control
+#   ログを見る   : journalctl -u heater-control -n 20
+#   止める       : sudo systemctl stop heater-control
+# このファイルを書き換えたら : sudo cp でコピー → sudo systemctl daemon-reload → 再起動
+# ============================================================
+[Unit]
+Description=Heater on/off control (SSR via transistor)
+After=sht31-logger.service
+
+[Service]
+ExecStart=/usr/bin/python3 /home/iot-user/temp-monitor/heater_control.py
+Environment=LOG_DIR=/home/iot-user/templog
+Environment=HEATER_TARGET=25
+Environment=HEATER_BAND=1
+Environment=HEATER_MAX=40
+Environment=HEATER_PIN=BOARD11
+WorkingDirectory=/home/iot-user
+Restart=always
+RestartSec=10
+# iot-user として動かす（root では動かさない）
+User=iot-user
+
+[Install]
+WantedBy=multi-user.target
