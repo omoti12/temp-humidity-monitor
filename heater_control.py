@@ -15,7 +15,7 @@
 #   ラズパイと関係ない安全装置（サーモスタット）は、回路の側で別に入れる
 #
 # つなぎ方（ラズパイ側）
-#   GPIO ピン（HEATER_PIN。最初は 11番ピン）→ 1kΩ → トランジスタのベース。ベースと GND のあいだに 10kΩ
+#   GPIO ピン（HEATER_PIN。16番ピン = GPIO23。11番は加速度センサーが使っている）→ 1kΩ → トランジスタのベース。ベースと GND のあいだに 10kΩ
 #   トランジスタ → SSR → ヒーター（くわしくは「測り方と仕組み」のページ）
 #
 # 動かし方
@@ -36,7 +36,7 @@ from gpiozero import DigitalOutputDevice
 import alert_mail
 
 # ---- 設定値（systemd の Environment= で変えられる）----
-HEATER_PIN = os.environ.get("HEATER_PIN", "BOARD11")        # ヒーターの信号を出すピン（11番ピン = GPIO17）
+HEATER_PIN = os.environ.get("HEATER_PIN", "BOARD16")        # ヒーターの信号を出すピン（16番ピン = GPIO23）
 TARGET = float(os.environ.get("HEATER_TARGET", "25"))       # 設定温度[℃]。これ以上になったら切る
 BAND = float(os.environ.get("HEATER_BAND", "1"))            # 幅[℃]。設定温度 − 幅 より低くなったら入れる
 MAX_TEMP = float(os.environ.get("HEATER_MAX", "40"))        # 上限[℃]。これ以上なら必ず切って警報
