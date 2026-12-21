@@ -46,7 +46,6 @@ Raspberry Pi と温湿度センサー SHT31 で、温度・湿度を1分ごと�
 | `accel_logger.py` | 加速度センサー（MCP3004 を SPI1 で読む）の記録。1分ごとにCSV、サイトに今の値とグラフ |
 | `accel_base.py` | 加速度センサーの基準（今置いている位置）を決める。サイトに基準からの変化と傾きが出る |
 | `accel_test.py` | 加速度センサー（MCP3004 を SPI1 で読む）の読み試し。accel-logger を止めてから使う。Ctrl+C で止まる |
-| `heater_control.py` | SHT31 の温度を見てヒーター（SSR）を入り切りする（16番ピン）。ヒーター専用のラズパイでは SHT31 を直接読む。温度が読めない・上限超え・入りっぱなしのときは必ず切る。`--test 5` で5秒だけ入れて配線を確認 |
 | `buzzer_test.py` | ブザーの鳴らし試し（ピン番号を付けて動かす。Ctrl+C で止まる） |
 | `compare_data.py` | 比較用センサー（THD-R-C・Pt100・K型熱電対）の記録をサイト用に読む部品 |
 | `pages/` | GitHub Pages 用のサイト（`system.html` は測り方と仕組みの説明）と公開スクリプト |
