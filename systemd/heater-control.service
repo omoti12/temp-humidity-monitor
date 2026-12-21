@@ -21,9 +21,9 @@ Description=Heater on/off control (SSR via transistor)
 [Service]
 ExecStart=/usr/bin/python3 /home/iot-user/temp-monitor/heater_control.py
 Environment=LOG_DIR=/home/iot-user/templog
-Environment=HEATER_TARGET=25
+Environment=HEATER_TARGET=40
 Environment=HEATER_BAND=1
-Environment=HEATER_MAX=40
+Environment=HEATER_MAX=45
 Environment=HEATER_PIN=BOARD16
 Environment=HEATER_SHT31_ADDR=0x44
 WorkingDirectory=/home/iot-user
