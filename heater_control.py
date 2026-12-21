@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""ヒーター制御: SHT31 の温度（sht31_logger.py が書く now.json）を見て、ヒーターを入れたり切ったりする。"""
+"""ヒーター制御: SHT31 の温度を見て、ヒーターを入れたり切ったりする。
+温度の読み方は2通り:
+  ・ヒーター専用のラズパイ: SHT31 を直接読む（HEATER_SHT31_ADDR=0x44 などを設定する）
+  ・温度計測のラズパイで一緒に動かす: sht31_logger.py が書く now.json を読む（HEATER_SHT31_ADDR を設定しない）"""
 # ============================================================
 # このプログラムの役割
-#   5秒ごとに今の温度を読み、
+#   5秒ごとに今の温度を読み（SHT31 を直接、または now.json から）、
 #     温度が「設定温度 − 幅」より低い → ヒーターを入れる
 #     温度が「設定温度」以上            → ヒーターを切る
 #   （そのあいだは今の状態のまま。入り切りをくり返しすぎないため）
@@ -43,14 +46,47 @@ MAX_TEMP = float(os.environ.get("HEATER_MAX", "40"))        # 上限[℃]。こ�
 MAX_ON_MIN = float(os.environ.get("HEATER_MAX_ON_MIN", "30"))   # 入りっぱなしの上限[分]
 REST_MIN = float(os.environ.get("HEATER_REST_MIN", "10"))   # 入りっぱなしの上限を超えたら、休ませる時間[分]
 NOW_PATH = os.environ.get("NOW_PATH", "/dev/shm/temp-monitor/now.json")     # sht31_logger.py が書く今の温度
+SHT31_ADDR = os.environ.get("HEATER_SHT31_ADDR", "")       # 設定したら SHT31 を直接読む（Grove の SHT31 は 0x44）
 STALE_SEC = 30          # 温度がこの秒数より古ければ「読めない」とみなす
 INTERVAL = 5            # 確かめる間隔[秒]
 LOG_DIR = os.path.join(os.environ.get("LOG_DIR", "/home/iot-user/templog"), "heater")  # 1分ごとの記録
 STATE_PATH = "/dev/shm/temp-monitor/heater.json"           # 今の状態（サイト用）
 
 
+def crc8(data):
+    # SHT31 のデータが壊れていないか確かめる計算（初期値0xFF、多項式0x31）
+    crc = 0xFF
+    for b in data:
+        crc ^= b
+        for _ in range(8):
+            crc = ((crc << 1) ^ 0x31) & 0xFF if crc & 0x80 else (crc << 1) & 0xFF
+    return crc
+
+
+def read_sht31():
+    """SHT31 を直接読んで、温度[℃]を返す。読めないときは None"""
+    from smbus2 import SMBus, i2c_msg
+    addr = int(SHT31_ADDR, 0)
+    for _ in range(3):              # 失敗したら3回までやり直す
+        try:
+            with SMBus(1) as bus:
+                bus.write_i2c_block_data(addr, 0x24, [0x00])   # 高精度で1回測る
+                time.sleep(0.02)
+                msg = i2c_msg.read(addr, 6)
+                bus.i2c_rdwr(msg)
+            d = list(msg)
+            if crc8(d[0:2]) == d[2]:
+                return -45 + 175 * (d[0] << 8 | d[1]) / 65535
+        except OSError:
+            pass
+        time.sleep(0.2)
+    return None
+
+
 def read_temp(now):
     """今の温度[℃]を返す。読めない・古いときは None"""
+    if SHT31_ADDR:
+        return read_sht31()
     try:
         with open(NOW_PATH, encoding="utf-8") as f:
             n = json.load(f)
@@ -133,7 +169,8 @@ def main():
         test(min(float(sys.argv[2]), 60))   # 確認は60秒まで
         return
     heater = DigitalOutputDevice(HEATER_PIN, initial_value=False)   # 最初は必ず OFF
-    print(f"ヒーター制御を始めました（設定 {TARGET}℃・幅 {BAND}℃・上限 {MAX_TEMP}℃・{HEATER_PIN}）", flush=True)
+    src = f"SHT31 {SHT31_ADDR} を直接読む" if SHT31_ADDR else "now.json を読む"
+    print(f"ヒーター制御を始めました（設定 {TARGET}℃・幅 {BAND}℃・上限 {MAX_TEMP}℃・{HEATER_PIN}・{src}）", flush=True)
     on_since = rest_until = 0.0
     last_reason = None
     alarmed = False             # 上限の警報を送ったか（1回だけ送る）
